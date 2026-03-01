@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LockinNow – Your Workout</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --surface3: #282828;
+    --accent: #e8ff3d;
+    --accent2: #ff5c3a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --border: #2a2a2a;
+    --complete: #2eff88;
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 100px;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    padding: 20px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .streak-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .streak-pill:hover { border-color: var(--accent); }
+  .streak-fire { font-size: 18px; }
+  .streak-count { color: var(--accent); }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    padding: 16px 20px 0;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .tab.done-tab {
+    border-color: var(--complete);
+    color: var(--complete);
+  }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== WORKOUT VIEW ===== */
+  .workout-header {
+    padding: 24px 20px 16px;
+  }
+  .workout-day-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .workout-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .workout-title span { color: var(--accent); }
+
+  .progress-bar-wrap {
+    margin: 0 20px 20px;
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--complete));
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    margin: -14px 20px 20px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ===== SECTION ===== */
+  .section-label {
+    margin: 8px 20px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ===== EXERCISE CARD ===== */
+  .exercise-card {
+    margin: 0 12px 10px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.3s, opacity 0.3s;
+  }
+  .exercise-card.completed {
+    border-color: var(--complete);
+    opacity: 0.7;
+  }
+  .exercise-card.completed .ex-name { text-decoration: line-through; color: var(--muted); }
+
+  .ex-main {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .ex-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .exercise-card.completed .ex-icon { background: rgba(46,255,136,0.1); }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    transition: all 0.3s;
+  }
+  .ex-sets {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ex-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .info-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .info-btn:hover, .info-btn.open { border-color: var(--accent); color: var(--accent); }
+  .complete-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .complete-btn:hover { border-color: var(--complete); color: var(--complete); }
+  .exercise-card.completed .complete-btn {
+    border-color: var(--complete);
+    background: rgba(46,255,136,0.12);
+    color: var(--complete);
+  }
+
+  /* ===== EXERCISE INFO PANEL ===== */
+  .ex-info-panel {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+  }
+  .ex-info-panel.open { display: block; }
+  .ex-info-panel p {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.7;
+    padding-top: 12px;
+  }
+  .ex-cues {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cue {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: var(--surface3);
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ===== COMPLETE DAY BANNER ===== */
+  .day-complete-banner {
+    display: none;
+    margin: 20px 12px;
+    padding: 24px 20px;
+    background: linear-gradient(135deg, rgba(46,255,136,0.1), rgba(232,255,61,0.1));
+    border: 1px solid var(--complete);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  .day-complete-banner.show { display: block; }
+  .dcb-emoji { font-size: 48px; margin-bottom: 10px; }
+  .dcb-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--complete);
+    letter-spacing: 2px;
+  }
+  .dcb-sub { font-size: 14px; color: #aaa; margin-top: 4px; }
+
+  /* ===== WEIGHT LOG VIEW ===== */
+  .wl-header { padding: 24px 20px 0; }
+  .wl-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .wl-title span { color: var(--accent); }
+  .wl-sub { font-size: 13px; color: var(--muted); }
+
+  .wl-entry-form {
+    margin: 20px 12px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .wl-field { flex: 1; }
+  .wl-field label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  .wl-field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .wl-field input:focus { border-color: var(--accent); }
+  .wl-add-btn {
+    height: 42px;
+    padding: 0 20px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .wl-add-btn:hover { opacity: 0.85; }
+
+  .wl-log {
+    margin: 16px 12px 0;
+  }
+  .wl-week-group { margin-bottom: 20px; }
+  .wl-week-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .wl-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .wl-date { font-size: 13px; color: var(--muted); }
+  .wl-weight-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .wl-unit { font-size: 12px; color: var(--muted); margin-left: 2px; }
+  .wl-delta {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 100px;
+  }
+  .wl-delta.up { background: rgba(255,92,58,0.15); color: var(--accent2); }
+  .wl-delta.down { background: rgba(46,255,136,0.1); color: var(--complete); }
+  .wl-delta.same { background: var(--surface2); color: var(--muted); }
+  .wl-delete-btn {
+    background: none;
+    border: none;
+    color: var(--border);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .wl-delete-btn:hover { color: var(--accent2); }
+  .wl-empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+
+  /* ===== MODAL (Streak) ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 24px 48px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 100px; margin: 0 auto 20px; }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .modal-title span { color: var(--accent); }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .streak-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .streak-day-label {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 4px;
+  }
+  .streak-day {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    border: 1px solid transparent;
+  }
+  .streak-day.done { background: rgba(232,255,61,0.15); border-color: var(--accent); color: var(--accent); }
+  .streak-day.today { border-color: var(--complete); color: var(--complete); }
+  .streak-stat {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .streak-stat-box {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .streak-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .streak-stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .modal-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: none;
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal { position: relative; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 20px 24px;
+    gap: 8px;
+    z-index: 99;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .nav-btn .nav-icon { font-size: 20px; }
+  .nav-btn.active { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+
+  /* ===== SCROLL FADE ===== */
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(16px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+  .exercise-card { animation: fadeIn 0.3s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">LOCKINNOW</div>
+  <div class="streak-pill" onclick="openStreakModal()">
+    <span class="streak-fire">🔥</span>
+    <span class="streak-count" id="streakNum">0</span>
+    <span style="color:var(--muted); font-size:12px;">day streak</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="dayTabs">
+  <button class="tab active" onclick="switchDay(0)" data-day="0">Day 1</button>
+  <button class="tab" onclick="switchDay(1)" data-day="1">Day 2</button>
+  <button class="tab" onclick="switchDay(2)" data-day="2">Day 3</button>
+  <button class="tab" onclick="switchDay(3)" data-day="3">Day 4</button>
+  <button class="tab" onclick="switchDay(4)" data-day="4">Day 5</button>
+  <button class="tab" onclick="switchToWeightLog()" id="wlTab">⚖️ Weight</button>
+</div>
+
+<!-- WORKOUT VIEWS -->
+<div id="workoutView">
+  <div id="workoutContent"></div>
+</div>
+
+<!-- WEIGHT LOG VIEW -->
+<div class="view" id="weightLogView">
+  <div class="wl-header">
+    <div class="wl-title">WEIGHT <span>LOG</span></div>
+    <div class="wl-sub">Track your weekly progress</div>
+  </div>
+  <div class="wl-entry-form">
+    <div class="wl-field">
+      <label>Weight (lbs)</label>
+      <input type="number" id="wlInput" placeholder="185" min="50" max="500" step="0.1">
+    </div>
+    <div class="wl-field" style="max-width:110px">
+      <label>Date</label>
+      <input type="date" id="wlDate">
+    </div>
+    <button class="wl-add-btn" onclick="addWeightEntry()">LOG</button>
+  </div>
+  <div class="wl-log" id="wlLog"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navWorkout" onclick="showWorkoutNav()">
+    <span class="nav-icon">💪</span>Workout
+  </button>
+  <button class="nav-btn" id="navWeight" onclick="switchToWeightLog()">
+    <span class="nav-icon">⚖️</span>Weight
+  </button>
+</div>
+
+<!-- STREAK MODAL -->
+<div class="modal-overlay" id="streakModal" onclick="closeStreakModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeStreakModal()">✕</button>
+    <div class="modal-title">YOUR <span>STREAK</span></div>
+    <div class="modal-sub">Keep the fire going. Don't break the chain.</div>
+    <div class="streak-calendar" id="streakCalendar"></div>
+    <div class="streak-stat">
+      <div class="streak-stat-box">
+        <div class="streak-stat-val" id="statCurrent">0</div>
+        <div class="streak-stat-lbl">Current Streak</div>
+      </div>
+      <div class="streak-stat-box">
+        <div class="streak-stat-val" id="statTotal">0</div>
+        <div class="streak-stat-lbl">Total Workouts</div>
+      </div>
+      <div class="streak-stat-box">
+        <div class="streak-stat-val" id="statBest">0</div>
+        <div class="streak-stat-lbl">Best Streak</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const DAYS = [
+  {
+    title: "CHEST", subtitle: "& TRICEPS",
+    sections: [
+      {
+        name: "Main Lifts",
+        exercises: [
+          { id:"d1e1", name:"Bench Press", sets:"4 sets × 6–10 reps", icon:"🏋️",
+            desc:"Lie flat on a bench, grip the bar just outside shoulder-width. Lower the bar to your mid-chest with elbows at roughly 45–75°, then press explosively back up. Keep feet flat, arch natural, and shoulder blades retracted and depressed throughout.",
+            cues:["Tight upper back","Bar to mid-chest","Leg drive","Controlled descent"] },
+          { id:"d1e2", name:"Incline Dumbbell Press", sets:"3 sets × 8–12 reps", icon:"💪",
+            desc:"Set bench to 30–45°. Hold dumbbells at chest level with palms facing forward. Press up and slightly inward, stopping just before lockout. Incline shifts emphasis to the upper chest and front delts.",
+            cues:["30–45° incline","Squeeze at top","Don't flare elbows","Full ROM"] },
+          { id:"d1e3", name:"Dumbbell Chest Fly", sets:"3 sets × 10–12 reps", icon:"🦅",
+            desc:"Lie flat, hold dumbbells above chest with a slight bend in the elbows. Lower arms out wide in a wide arc until you feel a deep stretch across your chest, then squeeze the pecs to bring the dumbbells back together. This is an isolation move — keep the elbow angle constant.",
+            cues:["Slight elbow bend","Wide arc down","Squeeze at top","Feel the stretch"] },
+        ]
+      },
+      {
+        name: "Triceps",
+        exercises: [
+          { id:"d1e4", name:"Close-Grip Bench Press", sets:"3 sets × 6–10 reps", icon:"🤜",
+            desc:"Same setup as regular bench but with hands about shoulder-width or slightly inside. This shifts the load from chest to triceps. Keep elbows tucked close to your ribs throughout the movement.",
+            cues:["Shoulder-width grip","Elbows tucked","Full press","No wrist pain"] },
+          { id:"d1e5", name:"Overhead Tricep Extension", sets:"3 sets × 10–12 reps", icon:"☝️",
+            desc:"Hold one dumbbell with both hands overhead. Bend your elbows to lower the weight behind your head, keeping upper arms vertical and close to your ears. Extend back up squeezing the triceps. This hits the long head of the tricep maximally.",
+            cues:["Upper arms still","Elbows close","Full extension","Don't arch back"] },
+          { id:"d1e6", name:"Tricep Dips", sets:"3 sets × 10–15 reps", icon:"⬇️",
+            desc:"Grip the edge of a bench behind you, legs extended or bent. Lower yourself by bending the elbows to 90°, keeping your back close to the bench. Push back up fully. The closer your feet, the easier it is. For parallel bar dips, keep torso upright to target triceps.",
+            cues:["Elbows back","Don't dip below 90°","Full lockout","Chest up"] },
+        ]
+      }
+    ]
+  },
+  {
+    title: "BACK", subtitle: "& BICEPS",
+    sections: [
+      {
+        name: "Back",
+        exercises: [
+          { id:"d2e1", name:"Barbell Rows", sets:"4 sets × 6–10 reps", icon:"🎣",
+            desc:"Hinge at the hips with a flat back, grip the bar just outside shoulder-width. Pull the bar to your lower chest/upper abs by driving your elbows back. Squeeze the lats at the top. Lower under control. Think 'elbows to pockets.'",
+            cues:["Flat back","Drive elbows back","Bar to lower chest","Controlled lower"] },
+          { id:"d2e2", name:"Dumbbell Rows", sets:"3 sets × 8–12 reps", icon:"💪",
+            desc:"Support yourself with one hand on a bench. Hold a dumbbell, let your arm hang, then row it up by driving your elbow straight back toward your hip. Avoid rotating your torso. Squeeze the lat hard at the top.",
+            cues:["Elbow to hip","No body rotation","Full stretch at bottom","Squeeze top"] },
+          { id:"d2e3", name:"Rack Pulls", sets:"3 sets × 6–10 reps", icon:"🏗️",
+            desc:"Set the bar in a rack at knee height or slightly below. Grip and pull as in a deadlift but with a shortened range of motion. This overloads the upper back and traps. Keep the bar close, push the floor away, and lock out standing tall.",
+            cues:["Bar stays close","Big air before pull","Squeeze glutes at top","No rounding"] },
+          { id:"d2e4", name:"Face Pulls (band)", sets:"3 sets × 12–15 reps", icon:"🎯",
+            desc:"Attach a band at face height. Pull it toward your face with both hands, driving your elbows wide and high — like a double bicep pose. This hits the rear delts and external rotators. Great for shoulder health.",
+            cues:["Elbows high & wide","Pull to forehead","Squeeze rear delts","Slow and controlled"] },
+        ]
+      },
+      {
+        name: "Biceps",
+        exercises: [
+          { id:"d2e5", name:"Barbell Curls", sets:"3 sets × 8–12 reps", icon:"💪",
+            desc:"Stand tall holding a barbell with an underhand grip, hands shoulder-width apart. Curl the bar up by flexing the elbows, keeping upper arms stationary. Squeeze at the top, lower slowly. Avoid swinging — if you're swinging, the weight is too heavy.",
+            cues:["Elbows stay back","No swinging","Squeeze at top","4-count lower"] },
+          { id:"d2e6", name:"Dumbbell Hammer Curls", sets:"3 sets × 10–12 reps", icon:"🔨",
+            desc:"Hold dumbbells with a neutral grip (palms facing each other). Curl both (or alternate) up while keeping the neutral wrist position. This hits the brachialis and brachioradialis in addition to the biceps, adding thickness to the upper arm.",
+            cues:["Neutral wrist","Elbows stay still","Full ROM","Controlled tempo"] },
+        ]
+      }
+    ]
+  },
+  {
+    title: "LEGS", subtitle: "QUADS + HAMS + GLUTES",
+    sections: [
+      {
+        name: "Main Lifts",
+        exercises: [
+          { id:"d3e1", name:"Squats", sets:"4 sets × 6–10 reps", icon:"🦵",
+            desc:"Bar on upper traps, feet shoulder-width, toes slightly out. Take a big breath, brace your core, then descend by pushing your knees out and hips back simultaneously. Hit parallel or below, then drive through your heels back up. King of all lower body exercises.",
+            cues:["Chest up","Knees track toes","Break parallel","Drive heels into floor"] },
+          { id:"d3e2", name:"Romanian Deadlift", sets:"3 sets × 8–12 reps", icon:"🍑",
+            desc:"Hold a barbell at hip level, slight bend in knees. Push your hips back while lowering the bar along your legs — keep it close. You should feel a deep hamstring stretch. Drive your hips forward to return to standing. This is a hinge, not a squat.",
+            cues:["Hinge at hips","Bar stays close","Feel hamstring stretch","Squeeze glutes up"] },
+          { id:"d3e3", name:"Lunges", sets:"3 sets × 10 reps each leg", icon:"🚶",
+            desc:"Step forward with one leg into a staggered stance. Lower your back knee toward the ground while keeping your front shin vertical. Push through your front heel to return. Keep your torso upright throughout. Can be done walking or stationary.",
+            cues:["Torso upright","Front shin vertical","Full range","Don't let knee cave"] },
+        ]
+      },
+      {
+        name: "Accessories",
+        exercises: [
+          { id:"d3e4", name:"Leg Extensions (band)", sets:"3 sets × 12–15 reps", icon:"🦶",
+            desc:"Attach a band to an anchor point behind you at ankle height. Sit or stand and extend the knee against the band resistance, squeezing the quad hard at the top. This isolates the quadriceps through the full knee extension range.",
+            cues:["Full extension","Squeeze quad","Controlled return","Foot flexed"] },
+          { id:"d3e5", name:"Hamstring Curls (band)", sets:"3 sets × 12–15 reps", icon:"🔄",
+            desc:"Anchor a band low in front of you, attach to ankle. Lie prone or stand and curl your heel toward your glute against the resistance. Squeeze the hamstring at peak contraction. Keep hips stable throughout.",
+            cues:["Hips stay still","Full curl","Squeeze at top","Slow eccentric"] },
+          { id:"d3e6", name:"Calf Raises", sets:"4 sets × 12–20 reps", icon:"📐",
+            desc:"Stand on the edge of a step with heels hanging off. Lower heels as far as possible to stretch the calf, then rise as high as possible onto your toes. Pause at the top. Calves respond well to high reps and full range. You can add weight for more resistance.",
+            cues:["Full stretch down","High on toes","Pause at top","Slow tempo"] },
+        ]
+      }
+    ]
+  },
+  {
+    title: "SHOULDERS", subtitle: "& TRAPS",
+    sections: [
+      {
+        name: "Shoulders",
+        exercises: [
+          { id:"d4e1", name:"Overhead Barbell Press", sets:"4 sets × 6–10 reps", icon:"🏋️",
+            desc:"Stand or sit with the bar at shoulder height, hands just outside shoulder-width. Press the bar straight up, slightly back at the top to lockout over your head. Lower under control to the front of your shoulders. Brace your core to protect your lower back.",
+            cues:["Core braced","Press over head","Don't lean back","Bar to upper chest"] },
+          { id:"d4e2", name:"Dumbbell Shoulder Press", sets:"3 sets × 8–12 reps", icon:"💪",
+            desc:"Hold dumbbells at shoulder height, palms facing forward. Press overhead until arms are nearly extended, then lower slowly. Dumbbells allow greater range of motion than a barbell and help correct imbalances between sides.",
+            cues:["Full ROM","Control descent","Don't flare elbows","Slight tuck at top"] },
+          { id:"d4e3", name:"Lateral Raises", sets:"3 sets × 12–15 reps", icon:"🤸",
+            desc:"Hold light dumbbells at your sides. With a very slight bend in the elbows, raise your arms out to the side until parallel to the floor. Lead with your elbows, and tilt the front of the dumbbell down slightly (like pouring a pitcher). Lower slowly. This isolates the medial delt for width.",
+            cues:["Lead with elbows","Tilt dumbbells forward","No swinging","Slow 3-count down"] },
+          { id:"d4e4", name:"Front Raises", sets:"2 sets × 10–12 reps", icon:"⬆️",
+            desc:"Hold dumbbells in front of your thighs. Raise one or both arms forward to shoulder height, keeping a slight elbow bend. Lower slowly. This targets the anterior (front) deltoid. Use lighter weight — the front delt already gets a lot of work from pressing.",
+            cues:["Slight elbow bend","Shoulder height only","Don't swing","Alternate or both"] },
+        ]
+      },
+      {
+        name: "Traps",
+        exercises: [
+          { id:"d4e5", name:"Barbell Shrugs", sets:"3 sets × 10–15 reps", icon:"🤷",
+            desc:"Hold a barbell in front of you with a shoulder-width grip. With straight arms, shrug your shoulders straight up toward your ears as high as possible. Hold briefly, then lower slowly. Don't roll the shoulders — straight up and down only.",
+            cues:["Straight up only","No shoulder rolling","Hold at top","Heavy weight OK"] },
+          { id:"d4e6", name:"Upright Rows", sets:"3 sets × 8–12 reps", icon:"⬆️",
+            desc:"Hold the bar with a narrow overhand grip (about fist-width apart). Pull the bar straight up along your body, leading with your elbows high — finish with elbows above the bar at about chin height. Lower with control. Hits upper traps and medial delts.",
+            cues:["Elbows lead up","Bar stays close","Elbows above wrists","Controlled lower"] },
+        ]
+      }
+    ]
+  },
+  {
+    title: "FULL BODY", subtitle: "STRENGTH + CORE",
+    sections: [
+      {
+        name: "Strength",
+        exercises: [
+          { id:"d5e1", name:"Deadlift (form focus)", sets:"3 sets × 5 reps", icon:"🏗️",
+            desc:"Use a light-to-moderate weight and focus entirely on perfect form. Hinge at the hips, neutral spine, bar over mid-foot. Engage your lats by 'protecting your armpits,' take a big breath, brace, then push the floor away. This is your technique day — not a max effort.",
+            cues:["Light/moderate load","Perfect form only","Bar over midfoot","Lat engagement"] },
+          { id:"d5e2", name:"Bench Press (lighter)", sets:"3 sets × 5–8 reps", icon:"🏋️",
+            desc:"Lighter than Day 1. Use this as a technique reinforcement session. Focus on a controlled descent, proper bar path (slight arc), and leg drive. Touch-and-go or pause at the bottom — both are excellent practice.",
+            cues:["70% of Day 1 weight","Focus on path","Pause optional","Perfect reps"] },
+          { id:"d5e3", name:"Squat (lighter)", sets:"3 sets × 5–8 reps", icon:"🦵",
+            desc:"Lighter than Day 3. Reinforce depth, bracing, and knee tracking. No grinding reps today — these should feel smooth and powerful. A great day to film yourself from the side to check form.",
+            cues:["70% of Day 3 weight","Hit depth","Film yourself","Smooth reps"] },
+        ]
+      },
+      {
+        name: "Core",
+        exercises: [
+          { id:"d5e4", name:"Plank", sets:"3 sets × 45–60 sec", icon:"🪨",
+            desc:"Forearms on the ground, body in a straight line from head to heels. Squeeze your abs, glutes, and quads simultaneously. Don't let hips sag or pike up. Breathe steadily. A plank is a full-body tension exercise, not just a core hold.",
+            cues:["Full body tension","Squeeze glutes","Don't hold breath","Straight line"] },
+          { id:"d5e5", name:"Hanging Knee Raises", sets:"3 sets × 10–15 reps", icon:"🔼",
+            desc:"Hang from a bar with an overhand grip. Brace your core and raise your knees toward your chest, curling your pelvis slightly at the top for a better contraction. Lower with control — don't just drop. For harder variation, extend the legs (leg raises).",
+            cues:["Curl pelvis up","No swinging","Controlled lower","Full hang"] },
+          { id:"d5e6", name:"Russian Twists", sets:"3 sets × 20 reps", icon:"🔄",
+            desc:"Sit with knees bent, lean back slightly to engage the core, and lift your feet off the ground. Rotate your torso side to side, touching the floor each side. Hold a weight to increase intensity. Focus on rotating from the torso, not just moving your arms.",
+            cues:["Rotate from torso","Feet off floor","Control the twist","Add weight to progress"] },
+        ]
+      }
+    ]
+  }
+];
+
+// ===================== STATE =====================
+let currentDay = 0;
+let currentView = 'workout';
+let state = JSON.parse(localStorage.getItem('forgeState') || '{}');
+if (!state.completed) state.completed = {};
+if (!state.workoutDays) state.workoutDays = [];
+if (!state.weightLog) state.weightLog = [];
+
+function saveState() { localStorage.setItem('forgeState', JSON.stringify(state)); }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+// ===================== RENDER WORKOUT =====================
+function renderWorkout(dayIdx) {
+  const day = DAYS[dayIdx];
+  const today = todayStr();
+  let allExIds = [];
+  day.sections.forEach(s => s.exercises.forEach(e => allExIds.push(e.id)));
+  const completedToday = allExIds.filter(id => state.completed[`${id}_${today}`]);
+  const total = allExIds.length;
+  const pct = total ? Math.round((completedToday.length / total) * 100) : 0;
+
+  let html = `
+    <div class="workout-header">
+      <div class="workout-day-label">Day ${dayIdx+1} • ${['Mon','Tue','Wed','Thu','Fri'][dayIdx]}</div>
+      <div class="workout-title">${day.title} <span>${day.subtitle}</span></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="progress-label">${completedToday.length}/${total} exercises</div>
+  `;
+
+  day.sections.forEach(section => {
+    html += `<div class="section-label">${section.name}</div>`;
+    section.exercises.forEach((ex, ei) => {
+      const key = `${ex.id}_${today}`;
+      const done = !!state.completed[key];
+      html += `
+        <div class="exercise-card ${done ? 'completed' : ''}" id="card_${ex.id}" style="animation-delay:${ei * 0.05}s">
+          <div class="ex-main">
+            <div class="ex-icon">${ex.icon}</div>
+            <div class="ex-info">
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-sets">${ex.sets}</div>
+            </div>
+            <div class="ex-actions">
+              <button class="info-btn" onclick="toggleInfo('${ex.id}')" id="infobtn_${ex.id}">ⓘ</button>
+              <button class="complete-btn" onclick="toggleComplete('${ex.id}')">${done ? '✓ Done' : 'Complete'}</button>
+            </div>
+          </div>
+          <div class="ex-info-panel" id="info_${ex.id}">
+            <p>${ex.desc}</p>
+            <div class="ex-cues">${ex.cues.map(c => `<span class="cue">${c}</span>`).join('')}</div>
+          </div>
+        </div>
+      `;
+    });
+  });
+
+  const allDone = completedToday.length === total && total > 0;
+  html += `
+    <div class="day-complete-banner ${allDone ? 'show' : ''}" id="completeBanner">
+      <div class="dcb-emoji">🏆</div>
+      <div class="dcb-title">Day ${dayIdx+1} Complete!</div>
+      <div class="dcb-sub">Crush it. Rest up. Come back stronger.</div>
+    </div>
+  `;
+
+  document.getElementById('workoutContent').innerHTML = html;
+  updateTabStates();
+}
+
+function toggleInfo(exId) {
+  const panel = document.getElementById(`info_${exId}`);
+  const btn = document.getElementById(`infobtn_${exId}`);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+function toggleComplete(exId) {
+  const today = todayStr();
+  const key = `${exId}_${today}`;
+  state.completed[key] = !state.completed[key];
+  if (!state.completed[key]) delete state.completed[key];
+  checkAndLogWorkoutDay();
+  saveState();
+  renderWorkout(currentDay);
+  updateStreakDisplay();
+}
+
+function checkAndLogWorkoutDay() {
+  const today = todayStr();
+  const anyDone = Object.keys(state.completed).some(k => k.endsWith(`_${today}`));
+  if (anyDone && !state.workoutDays.includes(today)) {
+    state.workoutDays.push(today);
+  } else if (!anyDone) {
+    state.workoutDays = state.workoutDays.filter(d => d !== today);
+  }
+}
+
+function switchDay(idx) {
+  currentDay = idx;
+  currentView = 'workout';
+  document.getElementById('workoutView').style.display = 'block';
+  document.getElementById('weightLogView').classList.remove('active');
+  document.querySelectorAll('[data-day]').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-day="${idx}"]`).classList.add('active');
+  document.getElementById('navWorkout').classList.add('active');
+  document.getElementById('navWeight').classList.remove('active');
+  renderWorkout(idx);
+  window.scrollTo(0,0);
+}
+
+function updateTabStates() {
+  const today = todayStr();
+  DAYS.forEach((day, idx) => {
+    const tab = document.querySelector(`[data-day="${idx}"]`);
+    if (!tab) return;
+    let allExIds = [];
+    day.sections.forEach(s => s.exercises.forEach(e => allExIds.push(e.id)));
+    const allDone = allExIds.length > 0 && allExIds.every(id => state.completed[`${id}_${today}`]);
+    if (allDone) tab.classList.add('done-tab');
+    else tab.classList.remove('done-tab');
+  });
+}
+
+// ===================== WEIGHT LOG =====================
+function switchToWeightLog() {
+  currentView = 'weight';
+  document.getElementById('workoutView').style.display = 'none';
+  document.getElementById('weightLogView').classList.add('active');
+  document.querySelectorAll('[data-day]').forEach(t => t.classList.remove('active'));
+  document.getElementById('navWeight').classList.add('active');
+  document.getElementById('navWorkout').classList.remove('active');
+  document.getElementById('wlDate').value = todayStr();
+  renderWeightLog();
+}
+
+function showWorkoutNav() {
+  switchDay(currentDay);
+}
+
+function addWeightEntry() {
+  const wVal = parseFloat(document.getElementById('wlInput').value);
+  const dVal = document.getElementById('wlDate').value;
+  if (!wVal || !dVal) return;
+  state.weightLog = state.weightLog.filter(e => e.date !== dVal);
+  state.weightLog.push({ date: dVal, weight: wVal });
+  state.weightLog.sort((a,b) => b.date.localeCompare(a.date));
+  saveState();
+  document.getElementById('wlInput').value = '';
+  renderWeightLog();
+}
+
+function deleteWeightEntry(date) {
+  state.weightLog = state.weightLog.filter(e => e.date !== date);
+  saveState();
+  renderWeightLog();
+}
+
+function getWeekLabel(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const weekStart = new Date(d);
+  weekStart.setDate(d.getDate() - d.getDay());
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+  const fmt = (d) => d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  return `Week of ${fmt(weekStart)} – ${fmt(weekEnd)}`;
+}
+
+function renderWeightLog() {
+  const log = state.weightLog;
+  const container = document.getElementById('wlLog');
+  if (log.length === 0) {
+    container.innerHTML = '<div class="wl-empty">📊 No entries yet.<br>Log your first weight above.</div>';
+    return;
+  }
+  const weeks = {};
+  log.forEach(entry => {
+    const wk = getWeekLabel(entry.date);
+    if (!weeks[wk]) weeks[wk] = [];
+    weeks[wk].push(entry);
+  });
+  let html = '';
+  Object.entries(weeks).forEach(([week, entries]) => {
+    html += `<div class="wl-week-group"><div class="wl-week-label">${week}</div>`;
+    entries.forEach((entry) => {
+      const allIdx = log.findIndex(e => e.date === entry.date);
+      const prev = log[allIdx + 1];
+      let deltaHtml = '';
+      if (prev) {
+        const diff = entry.weight - prev.weight;
+        if (Math.abs(diff) < 0.1) {
+          deltaHtml = `<span class="wl-delta same">—</span>`;
+        } else if (diff > 0) {
+          deltaHtml = `<span class="wl-delta up">+${diff.toFixed(1)}</span>`;
+        } else {
+          deltaHtml = `<span class="wl-delta down">${diff.toFixed(1)}</span>`;
+        }
+      }
+      const dateObj = new Date(entry.date + 'T00:00:00');
+      const dateLabel = dateObj.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+      html += `
+        <div class="wl-entry">
+          <div class="wl-date">${dateLabel}</div>
+          <div style="display:flex;align-items:baseline;gap:4px">
+            <div class="wl-weight-val">${entry.weight.toFixed(1)}</div>
+            <div class="wl-unit">lbs</div>
+          </div>
+          ${deltaHtml}
+          <button class="wl-delete-btn" onclick="deleteWeightEntry('${entry.date}')">🗑</button>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ===================== STREAK =====================
+function calcStreak() {
+  const days = [...state.workoutDays].sort().reverse();
+  if (days.length === 0) return { current: 0, best: 0, total: 0 };
+  const total = days.length;
+  let current = 0;
+  let best = 0;
+  let streak = 0;
+  const today = todayStr();
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yStr = yesterday.toISOString().split('T')[0];
+  if (days[0] === today || days[0] === yStr) {
+    let check = new Date(days[0] + 'T00:00:00');
+    for (let i = 0; i < days.length; i++) {
+      const d = new Date(days[i] + 'T00:00:00');
+      if (i === 0) { streak = 1; check = d; }
+      else {
+        const expectedPrev = new Date(check); expectedPrev.setDate(expectedPrev.getDate()-1);
+        if (d.toISOString().split('T')[0] === expectedPrev.toISOString().split('T')[0]) {
+          streak++; check = d;
+        } else break;
+      }
+    }
+    current = streak;
+  }
+  const sorted = [...days].sort();
+  let s = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    const a = new Date(sorted[i-1]+'T00:00:00');
+    const b = new Date(sorted[i]+'T00:00:00');
+    const diff = (b - a) / 86400000;
+    if (diff === 1) { s++; if (s > best) best = s; }
+    else s = 1;
+  }
+  if (sorted.length === 1) best = 1;
+  return { current, best: Math.max(best, current), total };
+}
+
+function updateStreakDisplay() {
+  const { current } = calcStreak();
+  document.getElementById('streakNum').textContent = current;
+}
+
+function openStreakModal() {
+  const { current, best, total } = calcStreak();
+  document.getElementById('statCurrent').textContent = current;
+  document.getElementById('statBest').textContent = best;
+  document.getElementById('statTotal').textContent = total;
+  const today = new Date();
+  const startDay = new Date(today);
+  startDay.setDate(today.getDate() - today.getDay() - 28);
+  const days = ['S','M','T','W','T','F','S'];
+  let cal = days.map(d => `<div class="streak-day-label">${d}</div>`).join('');
+  const todayStr2 = today.toISOString().split('T')[0];
+  for (let i = 0; i < 35; i++) {
+    const d = new Date(startDay);
+    d.setDate(startDay.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    const done = state.workoutDays.includes(ds);
+    const isToday = ds === todayStr2;
+    const future = d > today;
+    cal += `<div class="streak-day ${done ? 'done' : ''} ${isToday ? 'today' : ''}" style="${future ? 'opacity:0.3' : ''}">${d.getDate()}</div>`;
+  }
+  document.getElementById('streakCalendar').innerHTML = cal;
+  document.getElementById('streakModal').classList.add('open');
+}
+
+function closeStreakModal(e) {
+  if (!e || e.target === document.getElementById('streakModal') || e.target.classList.contains('modal-close')) {
+    document.getElementById('streakModal').classList.remove('open');
+  }
+}
+
+// ===================== INIT =====================
+updateStreakDisplay();
+renderWorkout(0);
+</script>
+</body>
+</html>
